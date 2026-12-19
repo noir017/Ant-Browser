@@ -49,7 +49,7 @@ browser:
   proxies: []
   profiles: []
 update:
-  enabled: true
+  enabled: false
   auto_check: true
   check_interval_hours: 24
   repo: black-ant/Ant-Browser
