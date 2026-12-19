@@ -42,9 +42,11 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          # Wails v2.12.0 在 Go 1.27 下生成绑定报 package "errors" without types，
-          # 先钉 1.26 最新补丁；Wails 支持 Go 1.27 后改回 stable。
+          # Wails CLI v2.12.0 在 Go 1.27 下生成绑定报 package "errors" without types，
+          # 先钉 1.26 最新补丁（check-latest 防止用 runner 缓存里的旧补丁）；
+          # CLI 已随 go.mod 升到 v2.17.3，确认它在 Go 1.27 下正常后改回 stable。
           go-version: '1.26.x'
+          check-latest: true
 
       - name: Setup Node
         uses: actions/setup-node@v7
