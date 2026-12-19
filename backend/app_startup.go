@@ -84,6 +84,9 @@ func (a *App) startup(ctx context.Context) {
 	a.startupInitBackupScheduler()
 	a.startupInitProxySourceRefreshScheduler()
 	a.startupInitRuntimeCleanup()
+	a.NotifyPendingAppUpdate()
+	a.startupInitAutoUpdateCheck()
+	a.startupReady.Store(true)
 	a.emitRuntimeEvent("app:ready")
 
 	log.Info("应用启动成功")
@@ -165,10 +168,10 @@ func (a *App) reportDatabaseRecovery(log *logger.Logger, recovery database.Recov
 		logger.F("backup", recovery.BrokenBackupPath),
 		logger.F("parked", recovery.BrokenParkedPath))
 	a.emitRuntimeEvent("app:db-recovered", map[string]any{
-		"reason":       recovery.Reason,
-		"backup_path":  recovery.BrokenBackupPath,
-		"parked_path":  recovery.BrokenParkedPath,
-		"recovered":    true,
+		"reason":      recovery.Reason,
+		"backup_path": recovery.BrokenBackupPath,
+		"parked_path": recovery.BrokenParkedPath,
+		"recovered":   true,
 	})
 }
 
@@ -202,6 +205,7 @@ func (a *App) startupInitManagers(cfg *config.Config, db *database.DB) error {
 	}
 
 	a.browserMgr.InitData()
+	a.recoverBrowserRuntimeStates()
 	if err := a.browserMgr.SyncBuiltinExtensions(); err != nil {
 		logger.New("Browser").Error("初始化内置插件失败", logger.F("error", err))
 	}
@@ -215,7 +219,7 @@ func (a *App) startupInitManagers(cfg *config.Config, db *database.DB) error {
 	if err := a.loadProxies(); err != nil {
 		return err
 	}
-	a.reconcileProfileProxyBindings()
+	a.ReconcileProxyReferences()
 	return nil
 }
 
@@ -343,12 +347,14 @@ func (a *App) proxySpeedSchedule() (time.Duration, time.Duration, int) {
 }
 
 func (a *App) restartSpeedScheduler() {
-	if a == nil {
+	a.stopSpeedScheduler()
+	a.ensureSpeedScheduler()
+}
+
+func (a *App) stopSpeedScheduler() {
+	if a == nil || a.speedScheduler == nil {
 		return
 	}
-	if a.speedScheduler != nil {
-		a.speedScheduler.Stop()
-		a.speedScheduler = nil
-	}
-	a.ensureSpeedScheduler()
+	a.speedScheduler.Stop()
+	a.speedScheduler = nil
 }

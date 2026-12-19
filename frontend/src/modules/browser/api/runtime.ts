@@ -28,6 +28,7 @@ export function createDefaultBrowserSettings(): BrowserSettings {
     startStableWindowMs: 1200,
     maxConcurrentInstances: 0,
     defaultConnectorType: 'xray',
+    bridgeCustomDns: '',
   }
 }
 
@@ -49,6 +50,7 @@ let mockProfiles: BrowserProfile[] = [
     debugReady: false,
     pid: 0,
     runtimeWarning: '',
+    proxyBindError: '',
     lastError: '',
     createdAt: nowISOString(),
     updatedAt: nowISOString(),

@@ -25,6 +25,7 @@ type Profile struct {
 	ProxyBindSourceURL string   `json:"proxyBindSourceUrl"`
 	ProxyBindName      string   `json:"proxyBindName"`
 	ProxyBindUpdatedAt string   `json:"proxyBindUpdatedAt"`
+	ProxyBindError     string   `json:"proxyBindError"`
 	MemoryLimitMB      int      `json:"memoryLimitMb"`
 	LaunchArgs         []string `json:"launchArgs"`
 	LastLaunchArgs     []string `json:"lastLaunchArgs"`
@@ -90,6 +91,8 @@ type Settings struct {
 	StartStableWindowMs    int      `json:"startStableWindowMs"`
 	MaxConcurrentInstances int      `json:"maxConcurrentInstances"`
 	DefaultConnectorType   string   `json:"defaultConnectorType"`
+	// BridgeCustomDNS 全局自定义桥接 DNS；留空则使用节点/订阅 DNS。
+	BridgeCustomDNS string `json:"bridgeCustomDns"`
 }
 
 // CoreInput 内核配置输入

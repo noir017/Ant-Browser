@@ -23,6 +23,7 @@ interface ProxyPoolPreviewModalProps {
   open: boolean
   importMode: ProxyImportMode
   importDnsServers: string
+  overwriteByName?: boolean
   previewList: ProxyDisplayInfo[]
   removedPreviewProxyNames: string[]
   importing: boolean
@@ -36,6 +37,7 @@ export function ProxyPoolPreviewModal({
   open,
   importMode,
   importDnsServers,
+  overwriteByName,
   previewList,
   removedPreviewProxyNames,
   importing,
@@ -82,6 +84,11 @@ export function ProxyPoolPreviewModal({
         {importMode === 'clash' && importDnsServers.trim() && (
           <p className="text-xs text-[var(--color-text-muted)] bg-[var(--color-bg-secondary)] px-3 py-2 rounded">
             已配置批量 DNS，将应用到以下所有代理
+          </p>
+        )}
+        {overwriteByName && (
+          <p className="text-xs text-[var(--color-text-muted)] bg-[var(--color-bg-secondary)] px-3 py-2 rounded">
+            已开启覆盖同名代理：导入名称与现有代理同名时，将按名称覆盖其配置并保留实例绑定
           </p>
         )}
         <p className="text-xs text-[var(--color-text-muted)]">
@@ -341,7 +348,7 @@ export function ProxyPoolEditModal({
             />
           </FormItem>
         )}
-        <FormItem label="DNS 服务器（可选）">
+        <FormItem label="DNS 服务器（可选）" hint="节点 DNS 会随订阅刷新同步；要固定请用全局设置里的『自定义桥接 DNS』。每行一个地址或 dns: YAML">
           <Textarea
             value={editForm.dnsServers}
             onChange={(event) => onChange({ dnsServers: event.target.value })}

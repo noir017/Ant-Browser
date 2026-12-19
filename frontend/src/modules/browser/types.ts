@@ -13,6 +13,7 @@
   proxyBindSourceUrl?: string
   proxyBindName?: string
   proxyBindUpdatedAt?: string
+  proxyBindError?: string
   memoryLimitMb: number
   launchArgs: string[]
   lastLaunchArgs?: string[]
@@ -132,6 +133,43 @@ export interface BrowserFingerprintCapabilityReport {
   rawArgs: string[]
   launchArgs: string[]
   rows: BrowserFingerprintCapabilityRow[]
+  warnings: string[]
+}
+
+export type BrowserFingerprintCapabilitySupport = 'supported' | 'supported_measured' | 'supported_documented' | 'supported_policy' | 'unsupported' | 'unsupported_measured' | 'unsupported_documented' | 'unsupported_policy' | 'converted' | 'unknown'
+
+export interface BrowserFingerprintCapabilityVersion {
+  key: string
+  label: string
+  minMajor: number
+  maxMajor: number
+  source: string
+  note: string
+}
+
+export interface BrowserFingerprintCapabilityItem {
+  arg: string
+  label: string
+  sample: string
+  runtimeArg: string
+  support: Record<string, BrowserFingerprintCapabilitySupport>
+  note: string
+}
+
+export interface BrowserFingerprintCapabilityGroup {
+  key: string
+  label: string
+  items: BrowserFingerprintCapabilityItem[]
+}
+
+export interface BrowserFingerprintCapabilityTable {
+  schemaVersion: number
+  updatedAt: string
+  notes: string[]
+  currentVersionKey: string
+  currentMajor: number
+  versions: BrowserFingerprintCapabilityVersion[]
+  groups: BrowserFingerprintCapabilityGroup[]
   warnings: string[]
 }
 
@@ -263,6 +301,8 @@ export interface BrowserSettings {
   maxConcurrentInstances: number
   // xray 表示 Xray + sing-box 组合连接栈；mihomo 表示独立 Mihomo 连接栈。
   defaultConnectorType: 'xray' | 'mihomo' | string
+  /** 全局自定义桥接 DNS；留空则使用节点/订阅 DNS。每行一个地址或整段 dns: YAML */
+  bridgeCustomDns: string
 }
 
 export interface ProxyCheckTarget {
@@ -351,6 +391,25 @@ export interface ProxySourceRefreshResult {
   added: number
   markedMissing: number
   total: number
+}
+
+/** 清理异常节点时被跳过的行：仍被实例绑定或虚拟分组引用 */
+export interface ProxyMissingCleanupSkip {
+  proxyId: string
+  proxyName: string
+  sourceId: string
+  /** instance = 被实例绑定 / virtual_group = 被虚拟分组引用 */
+  reason: string
+  detail: string
+}
+
+export interface ProxyMissingCleanupResult {
+  sourceId: string
+  scanned: number
+  deletable: number
+  deleted: number
+  skipped: ProxyMissingCleanupSkip[]
+  dryRun: boolean
 }
 
 export interface BrowserProxyVirtualGroup {

@@ -399,9 +399,16 @@ var migrations = []migration{
 		},
 	},
 	{
-		// 上游主线已用到 33，这里取下一个号。早先按 33 落地本迁移的库会跳过上游的 33，
-		// 缺的表和列由启动期 Reconcile 按迁移语句补齐；本迁移重跑时列已存在会被忽略。
 		version: 34,
+		desc:    "实例表持久化代理绑定失效原因",
+		stmts: []string{
+			`ALTER TABLE browser_profiles ADD COLUMN proxy_bind_error TEXT NOT NULL DEFAULT ''`,
+		},
+	},
+	{
+		// 与上游 1.9.9 的 34 号迁移对齐，Cloak 字段顺延为 35。
+		// 存量 dev 库若已按旧编号 34 落地 Cloak 字段，缺失的 proxy_bind_error 由迁移器与启动期自愈补齐。
+		version: 35,
 		desc:    "内核表添加后端类型与环境变量字段",
 		stmts: []string{
 			`ALTER TABLE browser_cores ADD COLUMN core_backend TEXT NOT NULL DEFAULT ''`,
